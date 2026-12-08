@@ -102,8 +102,10 @@ jobs:
           pip install -r requirements-lakehouse.txt
 
       - name: Run PySpark tests
+        # --noconftest: tests/conftest.py builds the RAG and classifier fixtures, which need
+        # chromadb and the API stack; this job installs only what the Spark tests use.
         run: |
-          pytest tests/test_maude_spark.py -v
+          pytest tests/test_maude_spark.py -v --noconftest
 
   deploy:
     name: Build & Deploy to Cloud Run
