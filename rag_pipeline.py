@@ -81,7 +81,15 @@ def init_store(persist_directory: str = None):
     collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
         embedding_function=embedding_fn,
-        metadata={"hnsw:space": "cosine"},
+        # The collection is small (about 400 chunks), so search exhaustively and build the graph on one
+        # thread: retrieval is then exact and identical on every build. With the defaults, a CI run
+        # returned nothing for a question whose only passage above the cut-off scored 0.47.
+        metadata={
+            "hnsw:space": "cosine",
+            "hnsw:search_ef": 1000,
+            "hnsw:construction_ef": 1000,
+            "hnsw:num_threads": 1,
+        },
     )
     return collection
 
