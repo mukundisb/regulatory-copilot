@@ -97,3 +97,13 @@ def test_reference_counts_follow_the_pandas_steps():
     assert counts["raw_records_loaded"] == 5 and counts["valid_statutory_labels"] == 4
     assert counts["sufficient_text_retained"] == 3 and counts["clean_unique_records_retained"] == 2
     assert counts["label_counts"] == {"M": 2}
+
+
+def test_absent_label_does_not_pull_the_macro_average_down():
+    # 2024 MAUDE has no 'Other' reports: the macro F1 must average over D, I and M only.
+    texts = ["patient died after device failure"] * 6 + ["patient injured burn"] * 6 + ["device alarm malfunction no harm"] * 6
+    labels = ["D"] * 6 + ["I"] * 6 + ["M"] * 6
+    pipeline = training.build_pipeline().set_params(tfidf__min_df=1).fit(texts, labels)
+    metrics, details = training.evaluate(pipeline, texts, labels, "test")
+    assert metrics["test_macro_f1"] == 1.0
+    assert "test_f1_O" not in metrics and details["labels_absent"] == ["O"]

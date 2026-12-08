@@ -22,19 +22,28 @@ def build_pipeline(random_state: int = 42) -> Pipeline:
 
 
 def evaluate(pipeline: Pipeline, texts, labels, prefix: str) -> tuple[dict, dict]:
-    """Flat metrics for MLflow (prefixed, e.g. 'test_macro_f1') and the full report for an artifact."""
+    """
+    Flat metrics for MLflow (prefixed, e.g. 'test_macro_f1') and the full report for an artifact.
+    Averages and per-label scores cover only the labels present in `labels`: a label absent from the
+    data (e.g. no 'Other' reports in a year) would otherwise count as a score of 0 and drag the
+    macro average down.
+    """
+    labels = list(labels)
     predicted = pipeline.predict(texts)
-    report = classification_report(labels, predicted, labels=LABELS, output_dict=True, zero_division=0)
+    present = [label for label in LABELS if label in set(labels)]
+    report = classification_report(labels, predicted, labels=present, output_dict=True, zero_division=0)
     metrics = {
         f"{prefix}_accuracy": accuracy_score(labels, predicted),
         f"{prefix}_balanced_accuracy": balanced_accuracy_score(labels, predicted),
-        f"{prefix}_macro_f1": f1_score(labels, predicted, labels=LABELS, average="macro", zero_division=0),
-        f"{prefix}_weighted_f1": f1_score(labels, predicted, labels=LABELS, average="weighted", zero_division=0),
+        f"{prefix}_macro_f1": f1_score(labels, predicted, labels=present, average="macro", zero_division=0),
+        f"{prefix}_weighted_f1": f1_score(labels, predicted, labels=present, average="weighted", zero_division=0),
     }
-    for label in LABELS:
+    for label in present:
         metrics[f"{prefix}_f1_{label}"] = report[label]["f1-score"]
         metrics[f"{prefix}_recall_{label}"] = report[label]["recall"]
     details = {
+        "labels_present": present,
+        "labels_absent": [label for label in LABELS if label not in present],
         "classification_report": report,
         "confusion_matrix": {"labels": LABELS, "rows_true_cols_predicted":
                              confusion_matrix(labels, predicted, labels=LABELS).tolist()},
