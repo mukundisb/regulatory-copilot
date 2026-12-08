@@ -364,6 +364,43 @@ python lakehouse/export_raw_openfda.py --year 2024 --target 50000   # raw report
 
 In a Databricks workspace (Free Edition works): add this repository as a Git folder, run `lakehouse/00_setup`, upload the two files it names to the volume, then run `01_bronze`, `02_silver`, `03_gold` and `04_train_mlflow` in order.
 
+### Results on Databricks
+
+Run on Databricks Free Edition (serverless) on 8 December 2026, with 50,000 raw reports received in 2011: up to 4,167 per month, the earliest received each month. 2011 was chosen because it has all four event types; a first run on 2024 data had no "Other" reports and only 0.6% deaths, too few to evaluate the rare classes.
+
+| Step | Reports |
+|---|---|
+| Bronze: raw reports, 0 unreadable lines | 50,000 |
+| With a narrative and a valid severity label | 49,590 |
+| Narrative of at least 20 characters after cleaning | 49,583 |
+| Duplicate narratives removed | 4,560 (9%) |
+| Silver: unique reports | 45,023 |
+| Gold: train / validation / test | 36,020 / 4,503 / 4,500 |
+
+Label mix in every split: malfunction 63.8%, injury 32.4%, death 2.0%, other 1.8%.
+
+**Reconciliation passed:** every count above and the per-label totals are identical to what the pandas pipeline computes from the same file. The silver table refused a test row with an invalid label.
+
+| TF-IDF + logistic regression (settings of `train.py`) | Validation | Test |
+|---|---|---|
+| Accuracy | 0.891 | 0.899 |
+| Balanced accuracy | 0.835 | 0.876 |
+| Macro F1 (D, I, M, O) | 0.765 | 0.796 |
+
+The MLflow run records the gold table name and Delta version it trained on, the split sizes, the classifier settings, per-label scores and the confusion matrices.
+
+#### What the run shows
+
+* **More data helps most on the rare classes.** Against the week-1 classifier (7,998 training reports, test accuracy 0.934, balanced accuracy 0.76, macro F1 0.71), this one trained on 36,020 reports scores 0.876 balanced accuracy and 0.796 macro F1. Overall accuracy is lower (0.899 against 0.934). The two test sets come from different years and differ in size, so this is an indication, not a controlled comparison.
+* **The gap between accuracy and macro F1 is the rare classes.** Death and other make up under 4% of reports, about 90 and 80 per evaluation split; the large classes carry the accuracy.
+* **The year matters.** 2024's reports are 74% malfunctions with no "Other" at all; 2011's mix is close to the older data the production classifier was trained on.
+
+#### Known limitations
+
+* The sample is the earliest reports each month, not a random one, and from a single year.
+* With about 90 deaths and 80 "other" reports per evaluation split, their per-class scores carry wide uncertainty.
+* On serverless compute MLflow cannot profile the Spark dataset (RDDs are unavailable); the table and version are logged as parameters instead. The model is logged without a signature, so it is not registered in Unity Catalog.
+
 ---
 ## Local Development & Setup
 
