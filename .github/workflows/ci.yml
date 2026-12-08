@@ -75,6 +75,36 @@ jobs:
           name: rag-eval-report
           path: reports/rag_eval.json
 
+  lakehouse:
+    name: Lakehouse PySpark parity tests
+    # The Databricks pipeline (lakehouse/) must give the same records as the pandas pipeline.
+    # Not deployed, so the deploy job does not wait for it.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Java 17 for Spark
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lakehouse.txt
+
+      - name: Run PySpark tests
+        run: |
+          pytest tests/test_maude_spark.py -v
+
   deploy:
     name: Build & Deploy to Cloud Run
     needs: [test, rag-eval]
@@ -145,4 +175,4 @@ jobs:
             exit 1
           fi
           
-          echo "Health check passed with HTTP 200. Verification complete."
+          echo "Health check passed with HTTP 200. Verification complete."

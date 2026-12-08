@@ -30,20 +30,23 @@ def expand_abbreviations(text: str) -> str:
     return text
 
 
+# Module level so the PySpark pipeline (lakehouse/maude_spark.py) applies exactly the same rules.
+BOILERPLATE_PATTERNS = [
+    r"it was reported that",
+    r"the reporter stated",
+    r"according to the report",
+    r"this is a report",
+    r"per the report",
+    r"the following information was received",
+    r"information has been received",
+    r"no further information (is|was) available",
+    r"follow.?up (is|will be) requested",
+]
+
+
 def remove_boilerplate(text: str) -> str:
     """Remove common MAUDE boilerplate phrases that carry no signal."""
-    boilerplate_patterns = [
-        r"it was reported that",
-        r"the reporter stated",
-        r"according to the report",
-        r"this is a report",
-        r"per the report",
-        r"the following information was received",
-        r"information has been received",
-        r"no further information (is|was) available",
-        r"follow.?up (is|will be) requested",
-    ]
-    for pattern in boilerplate_patterns:
+    for pattern in BOILERPLATE_PATTERNS:
         text = re.sub(pattern, " ", text, flags=re.IGNORECASE)
     return text
 

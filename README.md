@@ -341,6 +341,29 @@ Answer quality is from the 50-item golden set, with the same retrieved passages 
 
 Reports: `reports/rag_eval_azure_openai.json`, `reports/faithfulness_eval_azure_openai.json`, `reports/live_run_azure.json`, `reports/live_metrics_azure.json`.
 
+## Lakehouse (Databricks)
+
+`lakehouse/` rebuilds the classifier's training data as Delta tables on Databricks, from raw openFDA reports, and trains the same TF-IDF classifier there with MLflow tracking. The PySpark code reproduces the project's pandas pipeline step for step, and the notebooks prove it on every run.
+
+| Layer | Table | Contents |
+|---|---|---|
+| Bronze | `bronze_maude_events` | Every field of every raw openFDA report, unchanged, with its source file and load time |
+| Silver | `silver_maude_events` | Narrative, severity label (Death > Injury > Malfunction > Other), cleaned text, one row per distinct narrative |
+| Gold | `gold_maude_training`, `gold_label_distribution` | Exact stratified 80/10/10 split; label mix per split |
+| Audit | `pipeline_runs` | Counts, table versions and reconciliation result of each silver run |
+
+**Integrity checks.** Silver carries Delta CHECK constraints (valid label, narrative of at least 20 characters, report number present); the notebook shows that an invalid row is refused. Narrative uniqueness is checked after the write. The export script computes the pandas pipeline's counts for the same raw file, and the silver notebook stops if any count or label total differs.
+
+**One definition of the rules.** The cleaning rules are imported from `maude_classifier/text_cleaner.py`. The label mapping and the classifier settings are copied, because their source modules import things Databricks does not need; tests fail if a copy drifts. `tests/test_maude_spark.py` runs Spark locally and checks that the Spark cleaning matches `clean_text` on 10,000 real narratives, that flattening matches `_parse_record` on raw openFDA records, and that every silver count matches the pandas steps. CI runs it in its own job.
+
+**Run it**
+
+```bash
+python lakehouse/export_raw_openfda.py --year 2024 --target 50000   # raw reports + reference counts, in data/raw/openfda/
+```
+
+In a Databricks workspace (Free Edition works): add this repository as a Git folder, run `lakehouse/00_setup`, upload the two files it names to the volume, then run `01_bronze`, `02_silver`, `03_gold` and `04_train_mlflow` in order.
+
 ---
 ## Local Development & Setup
 
