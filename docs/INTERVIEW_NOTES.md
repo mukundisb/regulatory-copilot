@@ -49,7 +49,7 @@ This document captures candid engineering decisions, operational debugging lesso
 * **Why Returning Zero Results is the Correct Engineering Behavior:**
   * **Zero Hallucination / Anti-Garbage Ingestion:** In medical device compliance, **no citation is strictly better than an irrelevant citation**. If the system is forced to return the `top_k` nearest neighbors without a similarity cutoff, it will return distant, irrelevant regulatory articles (e.g., matching a surgical narrative to an unrelated IVD software rule simply because they share generic words like *"device"* or *"evaluation"*).
   * **Preserves Agentic Fallback Semantics:** In the `/assess` pipeline, returning empty or sub-threshold matches is the explicit trigger signal that allows Decision Point 2 to recognize a low-confidence retrieval pass, flag `fallback_triggered=True`, or gracefully alert a human reviewer that the clinical event requires manual regulatory analysis rather than automated rule mapping.
-  * **Aligns with SaMD / Decision-Support Safety:** Under IEC 62304 / FDA guidance for Clinical Decision Support software, presenting false-positive regulatory citations creates confirmation bias for vigilance officers, risking misfiling or non-compliance. Explicitly returning `[]` communicates an honest *out-of-distribution / no-match* state.
+  * **Aligns with Decision-Support Safety:** For decision-support software validated in the QMS (see `docs/validation/`), presenting false-positive regulatory citations creates confirmation bias for vigilance officers, risking misfiling or non-compliance. Explicitly returning `[]` communicates an honest *out-of-distribution / no-match* state.
 
 ---
 

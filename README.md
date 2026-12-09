@@ -39,7 +39,8 @@ This engine implements a **three-stage agentic workflow**:
 
 * **[Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md):** Services, request flow, training and promotion, weekly ingestion, container images, and known limitations.
 * **[API Reference (`docs/API.md`)](docs/API.md):** Complete OpenAPI request/response schemas, sample curl commands, and agentic orchestration design notes.
-* **[Regulatory Mapping (`docs/REGULATORY_MAPPING.md`)](docs/REGULATORY_MAPPING.md):** Mapping codebase artifacts to **IEC 62304** (Medical Device Software Lifecycle) and FDA **PCCP** (Predetermined Change Control Plan) frameworks.
+* **[Validation pack (`docs/validation/`)](docs/validation/VALIDATION_SUMMARY.md):** Validation of the Copilot as software used in a medical device manufacturer's quality management system (ISO 13485 clause 4.1.6), following GAMP 5, the ISPE GAMP AI guide and FDA Computer Software Assurance: intended use, risk assessment, acceptance criteria with traceability, issues found, change control and conclusion.
+* **[Regulatory Mapping (`docs/REGULATORY_MAPPING.md`)](docs/REGULATORY_MAPPING.md):** Why the Copilot is QMS software rather than a medical device, and where the validation evidence is.
 * **[Interview Defense Notes (`docs/INTERVIEW_NOTES.md`)](docs/INTERVIEW_NOTES.md):** Engineering rationale, debugging logs, cold-start analyses, and architectural trade-offs.
 
 ---
