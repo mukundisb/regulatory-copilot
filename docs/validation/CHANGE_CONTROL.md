@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | VAL-004, part of the [validation pack](VALIDATION_SUMMARY.md) |
-| Version / date | 1.0, 8 December 2026 |
+| Version / date | 1.1, 30 December 2026 (1.0, 8 December 2026) |
 | Author | Mukund Padmanabha |
 
 ## Principles
@@ -42,4 +42,5 @@ Every three months, or sooner if the dashboard shows degraded requests above 5% 
 | 8 Dec 2026 | `e3e5e79`, `a45e6b6` | Databricks training-data pipeline; metric averaging fix (DEV-08) | C | Reconciliation; MLflow run |
 | 8 Dec 2026 | `89c8d2c` | CI: Spark tests without the RAG fixtures (DEV-09) | A | CI |
 | 8 Dec 2026 | `69fb4aa` | Exhaustive, single-threaded index search (DEV-10) | C | Golden set unchanged (hit@3 0.84); retrieval gate passed on two CI runs |
-| 8 Dec 2026 | this commit | Validation pack; classifier fallback tests (F-1); regulatory mapping corrected | B | 5 new tests |
+| 8 Dec 2026 | `7a726ff` | Validation pack; classifier fallback tests (F-1); regulatory mapping corrected | B | 5 new tests |
+| 30 Dec 2026 | this commit | Validation pack 1.1: risk R-14, finding F-5, action A-6, human-in-the-loop verification section (from reader feedback) | A | CI |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | VAL-002, part of the [validation pack](VALIDATION_SUMMARY.md) |
-| Version / date | 1.0, 8 December 2026 |
+| Version / date | 1.1, 30 December 2026 (1.0, 8 December 2026) |
 | System version | commit `69fb4aa` |
 | Author | Mukund Padmanabha |
 
@@ -16,7 +16,7 @@ Quality risk management in the manner of ICH Q9, as the ISPE GAMP Guide: Artific
 * **Detectability**: whether the error is visible to the reviewer or in monitoring before it matters.
 * **Risk class** = severity × probability, lowered one step when the error is reliably detectable. **Residual risk** is the class after controls; anything above Low carries a condition of use in the [summary](VALIDATION_SUMMARY.md#conclusion).
 
-The controlling assumption, written into the intended use, is that **a trained person reviews every output before any reporting decision**. Several residual risks are acceptable only because of it.
+The controlling assumption, written into the intended use, is that **a trained person reviews every output before any reporting decision**. Several residual risks are acceptable only because of it. That assumption is itself a risk (R-14), and version 1.0 did not test it (finding F-5).
 
 ## Risks
 
@@ -35,7 +35,8 @@ The controlling assumption, written into the intended use, is that **a trained p
 | R-11 | Identifiable patient information in a narrative is sent to a third-party LLM | Data protection breach | High | Low with public MAUDE data; Medium with real complaint data | Intended use limited to de-identified narratives; Azure option keeps processing in the APAC data zone; no redaction step exists | None | **Medium**: condition C-4 |
 | R-12 | The LLM provider changes the model behind a name, or the model is replaced | Unvalidated behaviour in production | Medium | Medium | Model named in configuration and recorded on every request; a model or provider change is a Category C change requiring full re-evaluation | [Change control](CHANGE_CONTROL.md) | **Low** |
 | R-13 | An API key or secret is exposed | Misuse and cost; access to services | Medium | Low | Secrets held in Google Secret Manager and Container Apps secrets; `.env` excluded from git and from the image; keys rotated on exposure (DEV-07) | DEV-07 | **Low** |
+| R-14 | The reviewer accepts a wrong label or draft instead of judging independently (automation bias) | The human review behind R-01 to R-03 is weaker than assumed; a misclassified death passes review | High | Not measured. The reviewer sees the label from the start | The label is presented as advice; nothing is final without approval; a rejection or an unclear answer produces no recommendation | None yet: reviewer study, action A-6 | **Medium**: condition C-1; action A-6 |
 
 ## Accepted residual risks
 
-R-01, R-02, R-10 and R-11 remain **Medium**. They are accepted for the intended use only with conditions C-1 to C-4 in the [summary](VALIDATION_SUMMARY.md#conclusion). The most important is that the classifier's label never decides on its own whether a report is treated as serious.
+R-01, R-02, R-10, R-11 and R-14 remain **Medium**. They are accepted for the intended use only with conditions C-1 to C-4, and R-14 with action A-6, in the [summary](VALIDATION_SUMMARY.md#conclusion). The most important is that the classifier's label never decides on its own whether a report is treated as serious.

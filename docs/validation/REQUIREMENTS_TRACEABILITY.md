@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | VAL-003, part of the [validation pack](VALIDATION_SUMMARY.md) |
-| Version / date | 1.0, 8 December 2026 |
+| Version / date | 1.1, 30 December 2026 (1.0, 8 December 2026) |
 | System version | commit `69fb4aa` |
 | Author | Mukund Padmanabha |
 
@@ -38,7 +38,7 @@ Paths are relative to the repository root.
 
 | Risk | Controlled and verified by |
 |---|---|
-| R-01 Serious event misclassified | URS-01; condition C-1 |
+| R-01 Serious event misclassified | URS-01; condition C-1 (human review, not yet tested: R-14) |
 | R-02 Wrong provisions retrieved | URS-03, URS-05; condition C-2 |
 | R-03 Unsupported claims | URS-04, URS-06 |
 | R-04 Silent LLM failure | URS-07, URS-08 |
@@ -51,6 +51,27 @@ Paths are relative to the repository root.
 | R-11 Patient data to a third party | Condition C-4 |
 | R-12 Unvalidated model change | Change control (Category C) |
 | R-13 Secret exposure | DEV-07 |
+| R-14 Reviewer anchors on a wrong label | Not yet verified: action A-6; see [Human-in-the-loop verification](#human-in-the-loop-verification) |
+
+## Human-in-the-loop verification
+
+Human review is the control that R-01 to R-03 rely on. This section records what is verified about it and what is not (finding F-5).
+
+**Verified today (URS-09), by automated tests in `tests/test_agent.py`:**
+
+* The agent stops for review after running its tools in order (`test_run_pauses_for_review_and_runs_tools_in_order`).
+* Nothing is final while the run waits for the reviewer (`test_nothing_is_final_while_waiting_for_the_reviewer`).
+* Approval keeps the draft (`test_approve_keeps_the_draft`); an edit replaces it and marks it as edited (`test_edit_replaces_the_recommendation_and_marks_it`).
+* A rejection produces no recommendation (`test_reject_produces_no_recommendation`), and so does an unclear answer: an empty edit, an unknown decision or no decision (`test_unclear_reviewer_answers_count_as_rejection`).
+* The Copilot has no function that closes, filters or routes reports. The label is returned beside the narrative and the evidence, for the reviewer (condition C-1).
+
+**Not verified:**
+
+* How often reviewers catch a wrong label or an unsupported claim.
+* Whether a wrong label pulls the reviewer's judgement towards it (R-14). The reviewer sees the label from the start.
+* The combined result: how many deaths are still missed after review.
+
+**Planned (action A-6):** a blinded-first review mode, in which the reviewer records a severity before the label and draft are shown, with both answers logged; an acceptance criterion on deaths missed after review, fixed before the study; a reviewer study on narratives of known severity with deliberately wrong labels mixed in; and a register of every reviewer override, linked to R-01 as post-release monitoring.
 
 ## Test inventory
 

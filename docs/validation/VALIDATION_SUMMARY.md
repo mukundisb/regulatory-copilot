@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document | VAL-001 |
-| Version / date | 1.0, 8 December 2026 |
+| Version / date | 1.1, 30 December 2026 (1.0, 8 December 2026) |
 | System version validated | commit `69fb4aa` (main), deployed on Google Cloud Run |
 | Testing period | 13 November to 8 December 2026 |
 | Performed and written by | Mukund Padmanabha |
@@ -16,7 +16,7 @@
 | Document | Contents |
 |---|---|
 | VAL-001 (this document) | Intended use, classification and approach, system description, results, issues found, conclusion |
-| [VAL-002 Risk assessment](RISK_ASSESSMENT.md) | 13 risks with severity, probability, controls and residual risk |
+| [VAL-002 Risk assessment](RISK_ASSESSMENT.md) | 14 risks with severity, probability, controls and residual risk |
 | [VAL-003 Requirements and traceability](REQUIREMENTS_TRACEABILITY.md) | 13 requirements with acceptance criteria, results and evidence; risk-to-requirement trace; test inventory |
 | [VAL-004 Change control](CHANGE_CONTROL.md) | Change categories, required evidence, periodic review, change log |
 
@@ -73,14 +73,15 @@
 
 ## 4. Risk assessment
 
-13 risks were assessed ([VAL-002](RISK_ASSESSMENT.md)). After controls, nine are Low and four remain Medium:
+14 risks were assessed ([VAL-002](RISK_ASSESSMENT.md)). After controls, nine are Low and five remain Medium:
 
 * **R-01**: a death or injury misclassified. ClinicalBERT's death recall is 0.846.
 * **R-02**: the wrong provisions retrieved. Retrieval misses 16% of the golden set, and 37.5% of narratives.
 * **R-10**: drift in reporting patterns.
 * **R-11**: patient data sent to a third-party LLM.
+* **R-14**: the reviewer accepts a wrong label instead of judging independently (automation bias). Not yet measured.
 
-These four are accepted only with conditions C-1 to C-4 below.
+These five are accepted only with conditions C-1 to C-4 below; R-14 also with action A-6.
 
 ## 5. Results
 
@@ -124,6 +125,7 @@ Automated tests: 138 test functions, run in CI on every push.
 | F-2 | `docs/REGULATORY_MAPPING.md` classified the Copilot as a medical device and said no validation set existed | Corrected to the QMS-software classification; points to this pack |
 | F-3 | No acceptance criterion for the agent's task success | Action A-2 |
 | F-4 | A retrieval-only rerun during this validation overwrote `reports/rag_eval.json`, the committed report holding the Gemini answers that the hand labels and the faithfulness result refer to | Restored from git before any commit; action A-5 |
+| F-5 | Human review is the main control for R-01 to R-03, but it was never tested. The reviewer sees the AI's label from the start, and neither how often reviewers catch the AI's errors nor whether a wrong label sways them was measured. Raised by readers of the published validation (December 2026) | Risk R-14 added; human-in-the-loop verification written up in [VAL-003](REQUIREMENTS_TRACEABILITY.md#human-in-the-loop-verification); action A-6 |
 
 ## Conclusion
 
@@ -139,6 +141,8 @@ On the evidence in this pack, the Regulatory Copilot at commit `69fb4aa` is **fi
 
 It is **not fit** to decide on its own whether an event is reportable, or to replace review by a qualified person.
 
+Finding F-5 (version 1.1) does not change this conclusion, but it weakens the evidence for condition C-1: the review it relies on is required, not yet shown to work. Action A-6 closes that gap.
+
 **Actions.**
 
 | ID | Action | Closes |
@@ -148,6 +152,7 @@ It is **not fit** to decide on its own whether an event is reportable, or to rep
 | A-3 | Add detection and removal of patient identifiers before any non-public narrative is processed | C-4 |
 | A-4 | Automate drift monitoring: label mix and degraded-request rate, with alerts | C-3 |
 | A-5 | Make retrieval-only evaluation runs write to their own file, so they cannot replace the report the hand labels belong to | F-4 |
+| A-6 | Test the person and the tool together: a blinded-first review mode, an acceptance criterion on deaths still missed after review (fixed before the study), and a reviewer study with deliberately wrong labels mixed in; log every reviewer override of a label | F-5, R-14 |
 
 ## Sources
 
